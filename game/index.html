@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Solar Splash Karts — 12-racer kart championship</title>
+<meta name="description" content="Solar Splash Karts: a complete browser kart racer. 12 racers, 3 laps around Sunset Bay, item boxes, drift mini-turbos, boost pads and a podium finish.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="800" aria-label="Solar Splash Karts game canvas"></canvas>
+  <div id="touch" aria-hidden="true">
+    <div class="touch-left">
+      <button type="button" data-hold="left" aria-label="Steer left">◀</button>
+      <button type="button" data-hold="right" aria-label="Steer right">▶</button>
+    </div>
+    <div class="touch-right">
+      <button type="button" data-hold="drift" aria-label="Drift">DRIFT</button>
+      <button type="button" data-item aria-label="Use item">ITEM</button>
+      <button type="button" data-hold="gas" aria-label="Accelerate">GAS</button>
+    </div>
+  </div>
+</main>
+<script src="js/track.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/road.js"></script>
+<script src="js/race.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/selftest.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
