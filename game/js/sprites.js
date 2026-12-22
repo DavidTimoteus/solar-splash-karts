@@ -42,7 +42,7 @@ SSK.drawKart = function drawKart(ctx, cx, groundY, w, racer, opts = {}) {
   ctx.beginPath();
   ctx.ellipse(0, 2, w * 0.52, w * 0.10, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.rotate(lean * 0.10);
+  ctx.rotate(lean * 0.16);
   const wheelW = w * 0.20, wheelH = w * 0.30;
   // Rear wheels (big, chunky) + hubs.
   for (const s of [-1, 1]) {

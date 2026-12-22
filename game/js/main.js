@@ -429,7 +429,7 @@ function drawPodium() {
   ctx.textAlign = 'left';
   ctx.font = '900 34px Arial, sans-serif';
   ctx.fillStyle = '#ffd21a';
-  ctx.fillText('FINAL STANDINGS', px + 24, py + 46);
+  ctx.fillText('TOP 8 OF 12', px + 24, py + 46);
   order.slice(0, 8).forEach((e, i) => {
     const racer = racerOf(e);
     const y = py + 66 + i * 62;

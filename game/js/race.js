@@ -395,8 +395,8 @@ SSK.stageShot = function stageShot(race, shot) {
     // Three rivals ahead crossing the line, the rest of the pack
     // beside and just behind the camera kart — 4th of 12, on the grid.
     place(0, 620, 0.42); place(1, 430, -0.48); place(2, 250, 0.10);
-    place(3, -600, 0.52); place(4, -660, -0.78); place(5, -790, 0.42);
-    place(6, -870, -0.72); place(7, -1020, 0.30); place(8, -1180, -0.95);
+    place(3, -600, 0.52); place(4, -660, -0.78); place(5, -980, 0.58);
+    place(6, -1090, -0.88); place(7, -1240, 0.30); place(8, -1420, -0.95);
     place(9, -1360, 0.62); place(10, -1560, -0.30);
     SSK.showBanner(race, 'GO!', 10);
   } else if (shot === 2) {
@@ -406,7 +406,7 @@ SSK.stageShot = function stageShot(race, shot) {
     p.dist = race.trackLen + 160 * SSK.SEG_LEN;
     p.x = 0.28; p.speed = SSK.MAX_SPEED * 0.94;
     p.item = 'mushroom'; p.itemRoulette = 0; p.coins = 11;
-    p.drift = 1.25; p.driftDir = 1; p.steer = 0.9; p.boost = 0.6;
+    p.drift = 1.25; p.driftDir = 1; p.steer = 1.45; p.boost = 0.6;
     place(0, p.dist + 1150, -0.35);
     place(1, p.dist - 700, -0.62); place(2, p.dist - 1250, 0.55);
     place(3, p.dist - 2100, -0.2); place(4, p.dist - 2900, 0.7);
@@ -425,7 +425,7 @@ SSK.stageShot = function stageShot(race, shot) {
     p.dist = race.trackLen * 3 - 90;
     p.x = -0.10; p.speed = SSK.MAX_SPEED * 1.05;
     p.item = 'star'; p.itemRoulette = 0; p.coins = 17; p.boost = 1.2;
-    place(0, p.dist - 240, 0.40);
+    place(0, p.dist - 300, 0.54);
     place(1, p.dist - 1400, -0.6); place(2, p.dist - 2300, 0.25);
     place(3, p.dist - 3400, -0.35); place(4, p.dist - 4600, 0.65);
     place(5, p.dist - 5800, -0.7); place(6, p.dist - 7100, 0.05);
