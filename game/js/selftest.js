@@ -57,6 +57,8 @@ SSK.runSelfTest = function runSelfTest() {
     coins: race.player.coins,
     finalPosition: race.player.position,
     standingsCount: positions.length,
+    splashSeconds: Math.round(race.player.splashSeconds * 10) / 10,
+    meterBoosts: race.player.meterBoosts,
     rivalsMoved: race.rivals.every((r) => r.dist > race.trackLen),
     maxSpeedPct: Math.round((maxSpeedSeen / SSK.MAX_SPEED) * 100),
     trackSegments: race.segments.length,
@@ -65,7 +67,8 @@ SSK.runSelfTest = function runSelfTest() {
     && result.raceSeconds > 40 && result.raceSeconds < 150
     && result.lapEvents.join(',') === '2,3'
     && result.pickups >= 2 && result.sawItem && result.usedItem
-    && result.standingsCount === 12 && result.rivalsMoved;
+    && result.standingsCount === 12 && result.rivalsMoved
+    && result.splashSeconds > 1 && result.meterBoosts >= 1;
   window.__selftest = result;
   document.title = 'SELFTEST ' + (result.pass ? 'PASS' : 'FAIL') + ' ' + JSON.stringify(result);
   const pre = document.createElement('pre');

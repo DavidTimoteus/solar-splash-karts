@@ -19,8 +19,8 @@ SSK.LAPS = 3;
 SSK.THEMES = {
   day: {
     name: 'SUNSET BAY',
-    skyTop: '#1fa8e0', skyMid: '#5fd0f2', skyLow: '#c8f4ff',
-    sun: '#fff3a6', sunGlow: 'rgba(255,240,160,0.55)',
+    skyTop: '#1478c8', skyMid: '#3fb6e8', skyLow: '#ffd9a0',
+    sun: '#fff3a6', sunGlow: 'rgba(255,214,110,0.65)',
     farHill: '#2e9e8f', nearHill: '#1f7a5c', sea: '#18b8c9',
     groundA: '#37c25e', groundB: '#2fb254', sand: '#f7dc9a',
     roadA: '#5b6472', roadB: '#545c69', lane: '#f4f7fa',
@@ -138,10 +138,16 @@ SSK.decorateTrack = function decorateTrack(segments) {
     at(-3 - row * 3).decals.push({ kind: 'grid', offset: row % 2 === 0 ? 0.45 : -0.45, num: row * 2 + 2 });
   }
   at(0).decals.push({ kind: 'finish', offset: 0 });
-  // Boost pads on straights and corner exits.
+  // Solar boost pads on straights and corner exits: gold panels that
+  // charge the kart. Splash shallows flood whole stretches of road:
+  // cross them on solar boost and the spray extends the boost, cross
+  // them cold and the water drags. That pair is the game's hook.
   for (const i of [128, 172, 236, 300, 372]) {
     at(i).decals.push({ kind: 'boost', offset: i % 2 ? -0.45 : 0.45 });
     at(i + 1).decals.push({ kind: 'boost', offset: i % 2 ? -0.45 : 0.45 });
+  }
+  for (const start of [3, 140, 252, 330]) {
+    for (let i = 0; i < 7; i++) at(start + i).decals.push({ kind: 'splash', offset: 0 });
   }
   // Item box rows across the road + coin arcs on the racing line.
   SSK.ITEM_ROWS = [16, 96, 188, 268, 344];

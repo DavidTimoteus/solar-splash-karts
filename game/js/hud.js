@@ -75,6 +75,18 @@ SSK.drawHUD = function drawHUD(ctx, W, H, race) {
   if (p.star > 0) chip('★ STAR ' + p.star.toFixed(0), '#ffd21a');
   if (p.shield > 0) chip('◉ SHIELD', '#5ee6ff');
   if (p.drift > 0.12) chip(p.drift > 1.1 ? 'DRIFT MAX!' : 'DRIFT…', p.drift > 1.1 ? '#ff8a1a' : '#5ee6ff');
+  if (p.inSplash) chip(p.boost > 0 ? '☀ SPLASH BOOST!' : 'SPLASH CHARGING…', p.boost > 0 ? '#ffd21a' : '#5ee6ff');
+  else if (p.boost > 0) chip('☀ SOLAR BOOST', '#ffd21a');
+  // Solar meter: splash + pads fill it, full fires the boost.
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,14,26,0.62)';
+  SSK.roundRect(ctx, sx, chipY, 210 * u, 34 * u, 10 * u); ctx.fill();
+  const mg = ctx.createLinearGradient(sx, 0, sx + 210 * u, 0);
+  mg.addColorStop(0, '#22b6ff'); mg.addColorStop(0.6, '#ffd21a'); mg.addColorStop(1, '#ff8a1a');
+  ctx.fillStyle = mg;
+  if (p.meter > 1) { SSK.roundRect(ctx, sx + 4 * u, chipY + 4 * u, 202 * u * Math.min(1, p.meter / 100), 26 * u, 7 * u); ctx.fill(); }
+  hudText(ctx, '☀ SOLAR ' + Math.round(p.meter) + '%', sx + 105 * u, chipY + 25 * u, 19 * u, '#ffffff', 'center');
+  ctx.restore();
 
   // --- Top-right: minimap outline + 12 racer dots ---------------------
   const mapW = 150 * u, mapH = 172 * u;
@@ -121,7 +133,12 @@ SSK.drawHUD = function drawHUD(ctx, W, H, race) {
   dot(p.dist, '#ff3b1f', (10 + blink * 2.5) * u, true);
   hudText(ctx, race.theme.name, mx + mapW / 2, my + mapH + 24 * u, 17 * u, '#ffffff', 'center');
   ctx.restore();
-
+  // --- Bottom corners on backing panels: never cut or overlapped ----
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,14,26,0.55)';
+  SSK.roundRect(ctx, 12 * u, H - 140 * u, 300 * u, 128 * u, 16 * u); ctx.fill();
+  SSK.roundRect(ctx, W - 372 * u, H - 140 * u, 360 * u, 128 * u, 16 * u); ctx.fill();
+  ctx.restore();
   // --- Bottom-left: LAP + timer + coins -------------------------------
   const lapLabel = 'LAP ' + p.lap + '/' + SSK.LAPS;
   hudText(ctx, lapLabel, 24 * u, H - 78 * u, 56 * u, p.lap === 3 ? '#ffd21a' : '#ffffff', 'left');
@@ -135,7 +152,7 @@ SSK.drawHUD = function drawHUD(ctx, W, H, race) {
   hudText(ctx, posText, W - 24 * u, H - 92 * u, 92 * u, p.position === 1 ? '#ffd21a' : '#ffffff', 'right');
   hudText(ctx, '/ 12', W - 24 * u, H - 58 * u, 30 * u, '#c8f4ff', 'right');
   // Speed arc gauge.
-  const gx = W - 196 * u, gy = H - 58 * u, gr = 52 * u;
+  const gx = W - 292 * u, gy = H - 62 * u, gr = 46 * u;
   const frac = Math.min(1, kmh / 225);
   ctx.save();
   ctx.lineCap = 'round';

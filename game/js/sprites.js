@@ -114,6 +114,20 @@ SSK.drawKart = function drawKart(ctx, cx, groundY, w, racer, opts = {}) {
     ctx.quadraticCurveTo(s * w * 0.27, -h * 0.66, s * w * 0.20, -h * 0.56);
     ctx.stroke();
   }
+  // Scarf streaming behind the driver, in trim colour: identity you
+  // can read from the chase camera at contact-sheet size.
+  ctx.fillStyle = racer.trim;
+  ctx.beginPath();
+  const wave = Math.sin((opts.time || 0) * 9 + w) * h * 0.03;
+  ctx.moveTo(-w * 0.06, -h * 0.84);
+  ctx.quadraticCurveTo(-w * 0.30, -h * 0.80 + wave, -w * 0.42, -h * 0.66 + wave);
+  ctx.quadraticCurveTo(-w * 0.28, -h * 0.62 + wave, -w * 0.05, -h * 0.70);
+  ctx.closePath(); ctx.fill();
+  // Gloves on the wheel.
+  ctx.fillStyle = racer.body;
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.arc(s * w * 0.20, -h * 0.56, w * 0.045, 0, Math.PI * 2); ctx.fill();
+  }
   // Helmet.
   const helmR = w * 0.165;
   const helmGrad = ctx.createRadialGradient(-helmR * 0.4, -h * 1.02, helmR * 0.2, 0, -h * 0.96, helmR * 1.25);
@@ -128,6 +142,12 @@ SSK.drawKart = function drawKart(ctx, cx, groundY, w, racer, opts = {}) {
   ctx.stroke();
   ctx.fillStyle = racer.trim;
   ctx.fillRect(-helmR * 0.28, -h * 0.96 - helmR, helmR * 0.56, helmR * 1.15);
+  // Helmet fin.
+  ctx.beginPath();
+  ctx.moveTo(-helmR * 0.16, -h * 0.96 - helmR * 0.92);
+  ctx.lineTo(0, -h * 0.96 - helmR * 1.45);
+  ctx.lineTo(helmR * 0.16, -h * 0.96 - helmR * 0.92);
+  ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.beginPath();
   ctx.ellipse(-helmR * 0.45, -h * 0.96 - helmR * 0.45, helmR * 0.28, helmR * 0.16, -0.6, 0, Math.PI * 2);
@@ -161,10 +181,10 @@ SSK.drawKart = function drawKart(ctx, cx, groundY, w, racer, opts = {}) {
     ctx.arc(s * w * 0.17, -h * 0.10, w * 0.028, 0, Math.PI * 2);
     ctx.fill();
     if (opts.flame) {
-      const fl = w * (0.30 + 0.10 * Math.sin((opts.time || 0) * 40 + s));
+      const fl = w * (0.44 + 0.12 * Math.sin((opts.time || 0) * 40 + s));
       const fg = ctx.createLinearGradient(0, -h * 0.10, 0, -h * 0.10 + fl);
-      fg.addColorStop(0, opts.flame === 2 ? '#fff6a6' : '#aef4ff');
-      fg.addColorStop(0.4, opts.flame === 2 ? '#ffb01a' : '#22b6ff');
+      fg.addColorStop(0, '#fff6a6');
+      fg.addColorStop(0.4, opts.flame === 2 ? '#ffb01a' : '#ff8a1a');
       fg.addColorStop(1, 'rgba(255,90,0,0)');
       ctx.fillStyle = fg;
       ctx.beginPath();

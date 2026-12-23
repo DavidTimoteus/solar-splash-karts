@@ -178,7 +178,7 @@ function drawPlayerKart() {
   const speedPct = p.speed / SSK.MAX_SPEED;
   const wdt = 308;
   const cx = W / 2 + p.steer * 26;
-  const groundY = H * 0.985 + Math.sin(race.time * 26) * speedPct * 2.2;
+  const groundY = H * 0.952 + Math.sin(race.time * 26) * speedPct * 2.2;
   // Drift sparks at the rear wheels.
   if (p.drift > 0.1) {
     const cols = p.drift > 1.1 ? ['#ff8a1a', '#ffd21a'] : ['#22e6ff', '#aef4ff'];
@@ -200,6 +200,18 @@ function drawPlayerKart() {
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.ellipse(cx + side * wdt * 0.48, groundY - 38, 46, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // Splash spray roostertails off both rear wheels.
+  if (p.inSplash && speedPct > 0.3) {
+    for (let i = 0; i < 34; i++) {
+      const side = i % 2 ? 1 : -1;
+      const t = Math.random();
+      ctx.fillStyle = i % 3 ? 'rgba(174,244,255,0.9)' : 'rgba(255,255,255,0.95)';
+      ctx.beginPath();
+      ctx.arc(cx + side * wdt * (0.42 + t * 0.55), groundY - 8 - t * 120 * Math.random(),
+        3 + Math.random() * 7, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -226,7 +238,7 @@ function drawPlayerKart() {
     }
   }
   // Speed lines at boost.
-  if (p.boost > 0 && speedPct > 0.8) {
+  if (p.boost > 0 && speedPct > 0.55) {
     ctx.strokeStyle = 'rgba(255,255,255,0.5)';
     ctx.lineWidth = 3;
     for (let i = 0; i < 12; i++) {
@@ -465,10 +477,16 @@ function render() {
     drawPodium();
     return;
   }
+  const bankSeg = SSK.segmentAt(race, race.player.dist);
+  const bank = race.state === 'racing'
+    ? -bankSeg.curve * 0.0035 * Math.min(1, race.player.speed / SSK.MAX_SPEED) : 0;
+  ctx.save();
+  if (bank) { ctx.translate(W / 2, H / 2); ctx.rotate(bank); ctx.scale(1.04, 1.04); ctx.translate(-W / 2, -H / 2); }
   SSK.drawSky(ctx, W, H, race.theme, race.skyShift, race.time);
   SSK.drawRoad(ctx, W, H, race);
   drawEntities();
   drawPlayerKart();
+  ctx.restore();
   drawConfetti();
   SSK.drawHUD(ctx, W, H, race);
   if (race.state === 'menu') drawMenu();

@@ -10,8 +10,13 @@ built for the [make.fun kart racer bounty](https://make.fun/bounty/best-kart-rac
 **12 racers, 3 laps around Sunset Bay.** You start 12th on the grid under
 the arch, fight through the pack, grab item boxes (homing rocket, banana,
 turbo mushroom, bubble shield, star), drift corners to charge a
-mini-turbo, hit boost pads and coin arcs, and cross the finish first —
-then take the podium.
+mini-turbo, and cross the finish first — then take the podium.
+
+**The hook is in the name:** flooded **splash shallows** cross the road
+four times a lap and fill your **solar meter**; gold solar pads fill it
+faster. A full meter fires the solar boost. Cross the water cold and it
+drags you down — charge first, then blast through in a roostertail of
+spray.
 
 ## Play
 

@@ -140,10 +140,12 @@ SSK.drawRoad = function drawRoad(ctx, W, H, race) {
     seg.hidden = false;
     const alt = Math.floor(seg.index / 3) % 2 === 0;
     const s1 = seg.screen1, s2 = seg.screen2;
-    // Ground, sand shoulder, rumble strips, asphalt.
+    // Ground, sea glittering beyond the sand, rumble, asphalt.
     ctx.fillStyle = alt ? theme.groundA : theme.groundB;
     ctx.fillRect(0, s2.y, W, s1.y - s2.y);
     const r1 = s1.w * 0.14, r2 = s2.w * 0.14;
+    poly(ctx, s1.x - s1.w * 3.4, s1.y, s1.x - s1.w - r1 * 2.2, s1.y, s2.x - s2.w - r2 * 2.2, s2.y, s2.x - s2.w * 3.4, s2.y, theme.sea);
+    poly(ctx, s1.x + s1.w + r1 * 2.2, s1.y, s1.x + s1.w * 3.4, s1.y, s2.x + s2.w * 3.4, s2.y, s2.x + s2.w + r2 * 2.2, s2.y, theme.sea);
     poly(ctx, s1.x - s1.w - r1 * 2.2, s1.y, s1.x - s1.w, s1.y, s2.x - s2.w, s2.y, s2.x - s2.w - r2 * 2.2, s2.y, theme.sand);
     poly(ctx, s1.x + s1.w + r1 * 2.2, s1.y, s1.x + s1.w, s1.y, s2.x + s2.w, s2.y, s2.x + s2.w + r2 * 2.2, s2.y, theme.sand);
     const rumble = alt ? theme.rumbleA : theme.rumbleB;
@@ -204,13 +206,36 @@ SSK.drawDecals = function drawDecals(ctx, seg, theme, time) {
         ctx.fillText(String(d.num), 0, 0);
         ctx.restore();
       }
+    } else if (d.kind === 'splash') {
+      // Flooded shallows across the whole road: bright water, foam
+      // chevrons pointing the way through.
+      const wave = 0.72 + 0.28 * Math.sin(time * 6 + seg.index * 1.7);
+      poly(ctx,
+        s1.x - s1.w, s1.y, s1.x + s1.w, s1.y,
+        s2.x + s2.w, s2.y, s2.x - s2.w, s2.y,
+        `rgba(24,170,230,${0.62 * wave})`);
+      ctx.fillStyle = `rgba(255,255,255,${0.75 * wave})`;
+      const midY = (s1.y + s2.y) / 2;
+      for (const fx of [-0.55, 0, 0.55]) {
+        const cx = (s1.x + fx * s1.w + s2.x + fx * s2.w) / 2;
+        const cw = s1.w * 0.16, ch = Math.max(2, (s1.y - s2.y) * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(cx - cw, midY + ch * 0.5);
+        ctx.lineTo(cx, midY - ch * 0.5);
+        ctx.lineTo(cx + cw, midY + ch * 0.5);
+        ctx.lineTo(cx + cw * 0.5, midY + ch * 0.5);
+        ctx.lineTo(cx, midY);
+        ctx.lineTo(cx - cw * 0.5, midY + ch * 0.5);
+        ctx.closePath(); ctx.fill();
+      }
     } else if (d.kind === 'boost') {
-      const pulse = 0.75 + 0.25 * Math.sin(time * 8);
-      const half = 0.30;
+      // Solar panel pad: gold cells, sun-bright chevron.
+      const pulse = 0.8 + 0.2 * Math.sin(time * 8);
+      const half = 0.34;
       poly(ctx,
         s1.x + (d.offset - half) * s1.w, s1.y, s1.x + (d.offset + half) * s1.w, s1.y,
         s2.x + (d.offset + half) * s2.w, s2.y, s2.x + (d.offset - half) * s2.w, s2.y,
-        `rgba(34,230,255,${0.55 * pulse})`);
+        `rgba(255,176,26,${0.85 * pulse})`);
       ctx.fillStyle = `rgba(255,255,255,${0.9 * pulse})`;
       const midY = (s1.y + s2.y) / 2;
       const midX = (s1.x + d.offset * s1.w + s2.x + d.offset * s2.w) / 2;

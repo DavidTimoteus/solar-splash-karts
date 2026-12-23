@@ -1,7 +1,9 @@
 // SOLAR SPLASH KARTS — race state, driving physics, rival AI and items.
 // One player kart against 11 named rivals over 3 laps: drift to charge
 // a mini-turbo, grab item boxes (rocket / banana / turbo mushroom /
-// bubble shield / star), hit boost pads, and cross the finish first.
+// bubble shield / star), charge on gold solar pads, then blast through
+// the flooded splash shallows — on boost the spray extends it, cold
+// the water drags — and cross the finish first.
 'use strict';
 window.SSK = window.SSK || {};
 
@@ -26,7 +28,8 @@ SSK.newRace = function newRace(themeKey) {
       dist: -900, x: -0.45, speed: 0, steer: 0,
       item: null, itemRoulette: 0, coins: 0,
       drift: 0, driftDir: 0, boost: 0, star: 0, shield: 0,
-      spin: 0, lap: 1, position: 12, finished: false, finishTime: 0,
+      spin: 0, lap: 1, position: 12, finished: false, finishTime: 0, inSplash: false,
+      meter: 0, padCooldown: 0, meterBoosts: 0, splashSeconds: 0,
       offroad: false, autopilot: false,
     },
     rivals: [],
@@ -245,11 +248,36 @@ SSK.stepRace = function stepRace(race, input, dt) {
     if (SSK.audio) SSK.audio.fanfare();
   }
 
-  // Boost pads painted on the road.
+  // The hook, as a loop: splash shallows fill the solar meter, gold
+  // solar pads fill it faster, a full meter fires the solar boost.
+  // Crossing the water cold drags — charge first, then blast through.
+  p.inSplash = false;
+  if (p.padCooldown > 0) p.padCooldown -= dt;
   for (const d of seg.decals) {
-    if (d.kind === 'boost' && Math.abs(p.x - d.offset) < 0.34 && p.speed > 400) {
-      if (p.boost < 0.9) { p.boost = 0.9; if (SSK.audio) SSK.audio.boost(); }
+    if (d.kind === 'boost' && Math.abs(p.x - d.offset) < 0.38 && p.speed > 400 && p.padCooldown <= 0) {
+      p.padCooldown = 1.2;
+      p.meter = Math.min(100, p.meter + 25);
+      SSK.burst(race, p, '#ffd21a', 10);
+      if (SSK.audio) SSK.audio.pickup();
     }
+    if (d.kind === 'splash' && Math.abs(p.x) < 1.02 && p.speed > 400) {
+      p.inSplash = true;
+      p.splashSeconds += dt;
+      p.meter = Math.min(100, p.meter + 34 * dt);
+      if (p.boost > 0) {
+        if (race.time % 0.05 < dt) SSK.burst(race, p, '#aef4ff', 6);
+      } else {
+        p.speed = Math.max(SSK.MAX_SPEED * 0.62, p.speed - SSK.MAX_SPEED * 0.22 * dt);
+      }
+    }
+  }
+  if (p.meter >= 100 && p.spin <= 0) {
+    p.meter = 0;
+    p.meterBoosts++;
+    p.boost = Math.max(p.boost, 1.4);
+    SSK.showBanner(race, 'SOLAR BOOST!', 1.1);
+    SSK.burst(race, p, '#ffd21a', 22);
+    if (SSK.audio) SSK.audio.boost();
   }
   // Item boxes + coins on this segment.
   const segIdx = seg.index;
@@ -390,24 +418,30 @@ SSK.stageShot = function stageShot(race, shot) {
     race.themeKey = 'day'; race.theme = SSK.THEMES.day;
     race.state = 'racing';
     race.raceTime = 3.2; race.time = 3.2;
-    p.dist = -520; p.x = -0.18; p.speed = SSK.MAX_SPEED * 0.62;
-    p.item = 'rocket'; p.itemRoulette = 0; p.coins = 3; p.boost = 0.8;
-    // Three rivals ahead crossing the line, the rest of the pack
-    // beside and just behind the camera kart — 4th of 12, on the grid.
-    place(0, 620, 0.42); place(1, 430, -0.48); place(2, 250, 0.10);
-    place(3, -600, 0.52); place(4, -660, -0.78); place(5, -980, 0.58);
+    p.dist = -80; p.x = -0.18; p.speed = SSK.MAX_SPEED * 0.96;
+    p.item = 'rocket'; p.itemRoulette = 0; p.coins = 3; p.boost = 1.4;
+    p.steer = 0.55; p.inSplash = true; p.meter = 72;
+    // Three rivals ahead crossing the line through the splash
+    // shallows, the rest of the pack behind — 4th of 12, on the grid,
+    // solar boost spraying through the water under the arch.
+    place(0, 820, 0.42); place(1, 610, -0.48); place(2, 400, 0.10);
+    place(3, -760, 0.62); place(4, -850, -0.72); place(5, -980, 0.30);
     place(6, -1090, -0.88); place(7, -1240, 0.30); place(8, -1420, -0.95);
     place(9, -1360, 0.62); place(10, -1560, -0.30);
+    SSK.burst(race, p, '#aef4ff', 26);
+    SSK.burst(race, race.rivals[2], '#aef4ff', 14);
     SSK.showBanner(race, 'GO!', 10);
   } else if (shot === 2) {
-    race.themeKey = 'neon'; race.theme = SSK.THEMES.neon;
+    race.themeKey = 'day'; race.theme = SSK.THEMES.day;
     race.state = 'racing';
     race.raceTime = 41.7; race.time = 41.7;
-    p.dist = race.trackLen + 160 * SSK.SEG_LEN;
+    p.dist = race.trackLen + 143 * SSK.SEG_LEN; // inside the splash shallows
     p.x = 0.28; p.speed = SSK.MAX_SPEED * 0.94;
     p.item = 'mushroom'; p.itemRoulette = 0; p.coins = 11;
-    p.drift = 1.25; p.driftDir = 1; p.steer = 1.45; p.boost = 0.6;
+    p.drift = 1.25; p.driftDir = 1; p.steer = 1.45; p.boost = 1.2;
+    p.inSplash = true; p.meter = 94;
     place(0, p.dist + 1150, -0.35);
+    race.rivals[0].spin = 1.2; // rocket just connected
     place(1, p.dist - 700, -0.62); place(2, p.dist - 1250, 0.55);
     place(3, p.dist - 2100, -0.2); place(4, p.dist - 2900, 0.7);
     place(5, p.dist - 3800, -0.7); place(6, p.dist - 4700, 0.1);
@@ -416,15 +450,16 @@ SSK.stageShot = function stageShot(race, shot) {
     // Rocket just fired at the leader, banana dropped behind.
     race.rockets.push({ dist: p.dist + 600, x: -0.08, speed: p.speed + 1500, owner: 'player' });
     race.bananas.push({ dist: p.dist - 480, x: -0.35, owner: 'player' });
-    SSK.burst(race, p, '#22b6ff', 14);
-    SSK.showBanner(race, 'DRIFT BOOST!', 10);
+    SSK.burst(race, p, '#aef4ff', 22);
+    SSK.burst(race, race.rivals[0], '#ff8a1a', 18);
+    SSK.showBanner(race, 'SPLASH BOOST!', 10);
   } else if (shot === 3) {
     race.themeKey = 'lava'; race.theme = SSK.THEMES.lava;
     race.state = 'racing';
     race.raceTime = 74.9; race.time = 74.9;
     p.dist = race.trackLen * 3 - 90;
     p.x = -0.10; p.speed = SSK.MAX_SPEED * 1.05;
-    p.item = 'star'; p.itemRoulette = 0; p.coins = 17; p.boost = 1.2;
+    p.item = 'star'; p.itemRoulette = 0; p.coins = 17; p.boost = 1.2; p.meter = 58;
     place(0, p.dist - 300, 0.54);
     place(1, p.dist - 1400, -0.6); place(2, p.dist - 2300, 0.25);
     place(3, p.dist - 3400, -0.35); place(4, p.dist - 4600, 0.65);
